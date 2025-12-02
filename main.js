@@ -13,8 +13,10 @@ function menu() {
 1. Add Record
 2. List Records
 3. Update Record
-4. Delete Record
-5. Exit
+4. Search Records
+5. Sort Records 
+6. Delete Record
+7. Exit
 =====================
   `);
 
@@ -23,7 +25,7 @@ function menu() {
       case '1':
         rl.question('Enter name: ', name => {
           rl.question('Enter value: ', value => {
-            db.addRecord({ name, value });
+            db.addRecord({ name,value });
             console.log('✅ Record added successfully!');
             menu();
           });
@@ -48,8 +50,54 @@ function menu() {
           });
         });
         break;
+      case '4': // Search Records
+    rl.question('Enter search keyword (Name or ID): ', keywordInput => {
+        const keyword = keywordInput.toLowerCase();
+        const records = db.listRecords(); // get current records
+        const matches = records.filter(r =>
+            r.name.toLowerCase().includes(keyword) || r.id.toString() === keyword
+        );
 
-      case '4':
+        if (matches.length > 0) {
+            console.log(`Found ${matches.length} matching records:`);
+            matches.forEach(r => {
+                console.log(`ID: ${r.id} | Name: ${r.name} | Value: ${r.value}`);
+            });
+        } else {
+            console.log("No records found.");
+        }
+
+        menu(); // show menu again
+    });
+    break;
+      case '5': // Sort Records
+    rl.question('Sort by field (Name/Created): ', fieldInput => {
+        const field = fieldInput.toLowerCase();
+        rl.question('Order (Ascending/Descending): ', orderInput => {
+            const order = orderInput.toLowerCase();
+            const records = db.listRecords();
+
+            let sorted = [...records];
+            if (field === 'name') {
+                sorted.sort((a, b) => a.name.localeCompare(b.name));
+            } else if (field === 'created') {
+                sorted.sort((a, b) => new Date(a.created) - new Date(b.created));
+            } else {
+                console.log('Invalid field.');
+                return menu();
+            }
+
+            if (order === 'descending') sorted.reverse();
+
+            console.log('Sorted Records:');
+            sorted.forEach(r => console.log(`ID: ${r.id} | Name: ${r.name} | Created: ${r.created}`));
+
+            menu(); // back to menu
+        });
+    });
+    break;
+
+      case '6':
         rl.question('Enter record ID to delete: ', id => {
           const deleted = db.deleteRecord(Number(id));
           console.log(deleted ? '🗑️ Record deleted!' : '❌ Record not found.');
@@ -57,7 +105,7 @@ function menu() {
         });
         break;
 
-      case '5':
+      case '7':
         console.log('👋 Exiting NodeVault...');
         rl.close();
         break;
