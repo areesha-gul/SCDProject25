@@ -1,0 +1,7 @@
+===== Vault Export =====
+Date/Time: 2025-12-02T19:48:35.805Z
+Total Records: 1
+File: export.txt
+=========================
+
+ID: 1764704252770 | Name: 33 | Value: 4 | Created: undefined

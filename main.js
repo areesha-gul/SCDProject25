@@ -14,9 +14,10 @@ function menu() {
 2. List Records
 3. Update Record
 4. Search Records
-5. Sort Records 
-6. Delete Record
-7. Exit
+5. Sort Records
+6. Export Data 
+7. Delete Record
+8. Exit
 =====================
   `);
 
@@ -96,8 +97,33 @@ function menu() {
         });
     });
     break;
+      case '6': // Export Data
+    const recordsToExport = db.listRecords();
+    if (recordsToExport.length === 0) {
+        console.log("No records to export.");
+        return menu();
+    }
 
-      case '6':
+    const fs = require('fs');
+    const fileName = 'export.txt';
+    const now = new Date().toISOString();
+
+    let content = `===== Vault Export =====
+Date/Time: ${now}
+Total Records: ${recordsToExport.length}
+File: ${fileName}
+=========================\n\n`;
+
+    recordsToExport.forEach(r => {
+        content += `ID: ${r.id} | Name: ${r.name} | Value: ${r.value} | Created: ${r.created}\n`;
+    });
+
+    fs.writeFileSync(fileName, content);
+    console.log(`✅ Data exported successfully to ${fileName}`);
+    menu();
+    break;
+
+      case '7':
         rl.question('Enter record ID to delete: ', id => {
           const deleted = db.deleteRecord(Number(id));
           console.log(deleted ? '🗑️ Record deleted!' : '❌ Record not found.');
@@ -105,7 +131,7 @@ function menu() {
         });
         break;
 
-      case '7':
+      case '8':
         console.log('👋 Exiting NodeVault...');
         rl.close();
         break;
