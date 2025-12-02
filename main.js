@@ -29,6 +29,7 @@ function menu() {
 6. Export Data 
 7. Delete Record
 8. Exit
+9: View Vault Statistics
 =====================
   `);
 
@@ -147,6 +148,37 @@ File: ${fileName}
         console.log('👋 Exiting NodeVault...');
         rl.close();
         break;
+      case '9': // View Vault Statistics
+    const records = db.listRecords();
+    if (records.length === 0) {
+        console.log('No records in vault.');
+        return menu();
+    }
+
+    const totalRecords = records.length;
+
+    // Last modified datetime
+    const lastModified = records
+        .map(r => new Date(r.updated || r.created))
+        .sort((a, b) => b - a)[0];
+
+    // Longest name
+    const longestNameRecord = records.reduce((max, r) => r.name.length > max.name.length ? r : max, records[0]);
+
+    // Earliest and latest creation dates
+    const sortedByCreated = records.map(r => new Date(r.created)).sort((a, b) => a - b);
+    const earliest = sortedByCreated[0];
+    const latest = sortedByCreated[sortedByCreated.length - 1];
+
+    console.log('\nVault Statistics:\n--------------------------');
+    console.log(`Total Records: ${totalRecords}`);
+    console.log(`Last Modified: ${lastModified.toISOString()}`);
+    console.log(`Longest Name: ${longestNameRecord.name} (${longestNameRecord.name.length} characters)`);
+    console.log(`Earliest Record: ${earliest.toISOString().split('T')[0]}`);
+    console.log(`Latest Record: ${latest.toISOString().split('T')[0]}`);
+
+    menu();
+    break;
 
       default:
         console.log('Invalid option.');
