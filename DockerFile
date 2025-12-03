@@ -1,0 +1,30 @@
+# Stage 1 — dependencies install
+FROM node:18-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --production
+
+# Stage 2 — app
+FROM node:18-alpine AS runtime
+WORKDIR /app
+
+# Create non-root user for safety
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+# Copy installed deps
+COPY --from=deps /app/node_modules ./node_modules
+
+# Copy app source
+COPY . .
+
+# Ensure logs and backups dir exist and are writable by appuser
+RUN mkdir -p /app/backups && chown -R appuser:appgroup /app
+
+USER appuser
+ENV NODE_ENV=production
+
+# Expose port only if your app listens on a port; if CLI-only, this is optional
+EXPOSE 3000
+
+# Use environment variable for MongoDB URI; do NOT hardcode credentials
+CMD ["node", "main.js"]
+
