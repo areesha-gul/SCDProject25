@@ -1,0 +1,29 @@
+services:
+  backend:
+    image: areeshagul/nodevault-backend:v1.0
+    env_file:
+      - .env
+    ports:
+      - "${BACKEND_PORT}:3000"
+    depends_on:
+      - mongo
+    networks:
+      - nodevault-net
+
+  mongo:
+    image: mongo:6.0
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - nodevault-net
+
+networks:
+  nodevault-net:
+
+volumes:
+  mongo-data:
+
